@@ -15,6 +15,8 @@ export interface TimeSlot {
 export interface Classroom {
   id: string;
   name: string;
+  /** 是否在预览、打印和导出中隐藏该教室列 */
+  hidden?: boolean;
 }
 
 export type EntryType = 'course' | 'custom';

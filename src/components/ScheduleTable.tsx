@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react';
 import { DayType, ALL_DAYS } from '../types';
 import { useScheduleStore } from '../store/scheduleStore';
+import { getVisibleClassrooms } from '../utils/visibility';
 import CourseCell from './CourseCell';
 import SlotVisibilityDialog from './SlotVisibilityDialog';
 import SlotTimeEditDialog from './SlotTimeEditDialog';
 
 const ScheduleTable = () => {
   const { timeSlots, classrooms, filters, colorConfig, tableSettings, verticalLayout, hiddenSlotsByDay, customSlotTimes, customSlotColors } = useScheduleStore();
+  const visibleClassrooms = getVisibleClassrooms(classrooms);
   const tableRef = useRef<HTMLDivElement>(null);
 
   // 右键菜单状态
@@ -66,14 +68,20 @@ const ScheduleTable = () => {
 
   return (
     <div className="p-6 overflow-x-auto" ref={tableRef}>
-      <div className={`flex justify-center min-w-max ${verticalLayout ? 'flex-col' : ''}`} style={{ gap: `${tableSettings.tableGap}px` }}>
+      <div
+        className={`schedule-days flex justify-center min-w-max ${verticalLayout ? 'flex-col' : ''}`}
+        style={{
+          gap: `${tableSettings.tableGap}px`,
+          padding: `${tableSettings.tableMarginTop ?? 0}px ${tableSettings.tableMarginRight ?? 0}px ${tableSettings.tableMarginBottom ?? 0}px ${tableSettings.tableMarginLeft ?? 0}px`,
+        }}
+      >
         {visibleDays.map((day: DayType) => {
           const dayHiddenSlots = hiddenSlotsByDay[day] || [];
           // 过滤：全局隐藏 + 当天单独隐藏
           const visibleSlots = timeSlots.filter(slot => !slot.hidden && !dayHiddenSlots.includes(slot.id));
 
           return (
-            <div key={day} className={verticalLayout ? 'w-full' : 'flex-shrink-0'}>
+            <div key={day} className={`schedule-day-card ${verticalLayout ? 'w-full' : 'flex-shrink-0'}`}>
               {isCardMode ? (
                 <div 
                   className="rounded-2xl shadow-md overflow-hidden bg-white"
@@ -100,7 +108,7 @@ const ScheduleTable = () => {
                         >
                           时间
                         </th>
-                        {classrooms.map((classroom) => (
+                        {visibleClassrooms.map((classroom) => (
                           <th
                             key={classroom.id}
                             className="px-4 py-3 text-white font-semibold text-center"
@@ -143,7 +151,7 @@ const ScheduleTable = () => {
                             >
                               {displayTime.startTime} - {displayTime.endTime}
                             </td>
-                            {classrooms.map((classroom) => (
+                            {visibleClassrooms.map((classroom) => (
                               <CourseCell
                                 key={`${slot.id}-${classroom.id}`}
                                 dayType={day}
@@ -192,7 +200,7 @@ const ScheduleTable = () => {
                         >
                           时间
                         </th>
-                        {classrooms.map((classroom) => (
+                        {visibleClassrooms.map((classroom) => (
                           <th
                             key={classroom.id}
                             className="px-4 py-3 text-white font-semibold text-center"
@@ -242,7 +250,7 @@ const ScheduleTable = () => {
                             >
                               {displayTime.startTime} - {displayTime.endTime}
                             </td>
-                            {classrooms.map((classroom) => (
+                            {visibleClassrooms.map((classroom) => (
                               <CourseCell
                                 key={`${slot.id}-${classroom.id}`}
                                 dayType={day}

@@ -1,4 +1,4 @@
-import { TimeSlot, Classroom, ColorConfig, Filters, ALL_DAYS, ALL_GRADES, DEFAULT_SUBJECTS, WEEKEND_DAYS } from '../types';
+import { TimeSlot, Classroom, ColorConfig, Filters, ALL_GRADES, DEFAULT_SUBJECTS, WEEKEND_DAYS } from '../types';
 
 export const defaultTimeSlots: TimeSlot[] = [
   { id: '1', startTime: '08:00', endTime: '09:50' },

@@ -1,4 +1,3 @@
-import { useState, useMemo } from 'react';
 import { Eye, EyeOff, RotateCcw, X, Zap } from 'lucide-react';
 import { useScheduleStore } from '../store/scheduleStore';
 import { DayType } from '../types';
@@ -11,7 +10,7 @@ interface SlotVisibilityDialogProps {
 }
 
 const SlotVisibilityDialog = ({ isOpen, onClose, day, dayName }: SlotVisibilityDialogProps) => {
-  const { timeSlots, courses, classrooms, hiddenSlotsByDay, toggleSlotVisibility, setDayHiddenSlots } = useScheduleStore();
+  const { timeSlots, courses, hiddenSlotsByDay, toggleSlotVisibility, setDayHiddenSlots } = useScheduleStore();
   const hiddenSlots = hiddenSlotsByDay[day] || [];
 
   // 检查某个时段在当天是否有课程
@@ -40,7 +39,7 @@ const SlotVisibilityDialog = ({ isOpen, onClose, day, dayName }: SlotVisibilityD
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
       onClick={onClose}
     >
       <div

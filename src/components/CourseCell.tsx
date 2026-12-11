@@ -4,6 +4,7 @@ import { useScheduleStore } from '../store/scheduleStore';
 import EditDialog from './EditDialog';
 import ColorPickerDialog from './ColorPickerDialog';
 import { generateId, isCourseVisible } from '../utils/helpers';
+import { isCourseHiddenByRule } from '../utils/visibility';
 
 interface CourseCellProps {
   dayType: DayType;
@@ -16,6 +17,7 @@ const CourseCell = ({ dayType, timeSlotId, classroomId, customHeight }: CourseCe
   const { 
     courses, colorConfig, filters, updateCourse, clearCourse, 
     hidePlaceholders, showCustomCourses, dimFilteredCourses, timeSlots, tableSettings,
+    hiddenGrades, hiddenSubjects,
     setCourseCustomBgColor, setCourseCustomTextColor, clearCourseCustomColors
   } = useScheduleStore();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -61,14 +63,17 @@ const CourseCell = ({ dayType, timeSlotId, classroomId, customHeight }: CourseCe
   };
 
   const isCustomType = course?.entryType === 'custom';
+  // 年级/科目被“隐藏内容”规则屏蔽时，与筛选无关，直接按隐藏处理
+  const hiddenByRule = course ? isCourseHiddenByRule(course, hiddenGrades, hiddenSubjects) : false;
 
   const isVisible = (() => {
     if (!course) return true;
+    if (hiddenByRule) return false;
     if (isCustomType) return showCustomCourses;
     return isCourseVisible(course.grade, course.subject, filters.grades, filters.subjects);
   })();
 
-  const shouldDim = !isVisible && dimFilteredCourses && !!course;
+  const shouldDim = !isVisible && !hiddenByRule && dimFilteredCourses && !!course;
 
   const isBreakTime = timeSlot?.isBreak;
   const isCardMode = tableSettings.cellGap > 0;

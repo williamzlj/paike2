@@ -61,7 +61,7 @@ const EditDialog = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div className="no-print fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 overflow-hidden">
         <div className="bg-gradient-to-r from-amber-400 to-orange-400 px-6 py-4">
           <h2 className="text-xl font-bold text-white">编辑课程</h2>

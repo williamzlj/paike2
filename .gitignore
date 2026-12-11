@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# 部署脚本不入库（沿用 smallChat 惯例）
+deploy_gh_pages.ps1
+
+# 交接说明含内部信息，禁止推送
+handoff.txt
+_check_pages.ps1

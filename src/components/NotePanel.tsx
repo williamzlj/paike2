@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { FileText } from 'lucide-react';
 import { useScheduleStore } from '../store/scheduleStore';
+import { getVisibleClassrooms } from '../utils/visibility';
 import NoteEditor from './NoteEditor';
 
 const NotePanel = () => {
   const { notes, setNotes, classrooms, tableSettings, hidePlaceholders } = useScheduleStore();
+  const visibleClassrooms = getVisibleClassrooms(classrooms);
   const [isEditing, setIsEditing] = useState(false);
 
   const handleDoubleClick = () => {
@@ -22,7 +24,7 @@ const NotePanel = () => {
 
   const hasContent = notes && notes.replace(/<[^>]*>/g, '').trim().length > 0;
 
-  const numColumns = 1 + classrooms.length;
+  const numColumns = 1 + visibleClassrooms.length;
   let panelWidth = numColumns * tableSettings.cellWidth;
   if (tableSettings.cellGap > 0) {
     panelWidth += tableSettings.cellGap * 2 + 50;

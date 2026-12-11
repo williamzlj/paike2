@@ -1,23 +1,20 @@
 import domToImage from 'dom-to-image-more';
 import * as XLSX from 'xlsx';
 import { useScheduleStore } from '../store/scheduleStore';
+import { buildScheduleModel } from './exportModel';
 
 /**
  * 截图模式：导出前隐藏编辑按钮和占位提示，导出后恢复
  */
-const withScreenshotMode = async <T>(fn: () => Promise<T>): Promise<T> => {
+export const withScreenshotMode = async <T>(fn: () => Promise<T>): Promise<T> => {
   const originalHidePlaceholders = useScheduleStore.getState().hidePlaceholders;
 
-  // 开启截图模式：隐藏编辑按钮和占位提示
   useScheduleStore.setState({ hidePlaceholders: true });
-
-  // 等待 DOM 重新渲染
   await new Promise((resolve) => setTimeout(resolve, 100));
 
   try {
     return await fn();
   } finally {
-    // 恢复原状态
     useScheduleStore.setState({ hidePlaceholders: originalHidePlaceholders });
   }
 };
@@ -58,70 +55,54 @@ export const exportAsImage = async (elementId: string, fileName: string = 'sched
 };
 
 export const exportAsExcel = () => {
-  const store = useScheduleStore.getState();
-  const { timeSlots, classrooms, courses, title, date } = store;
-
+  const model = buildScheduleModel();
+  if (model.days.length === 0) {
+    alert('当前没有可导出的日期，请先在左侧筛选日期。');
+    return;
+  }
   const workbook = XLSX.utils.book_new();
+  const usedSheetNames = new Set<string>();
 
-  const days = ['周五', '周六', '周日'] as const;
-
-  days.forEach((day) => {
+  model.days.forEach((day) => {
     const sheetData: string[][] = [];
 
-    sheetData.push([`${day}排课 - ${title}`]);
-    sheetData.push([`导出日期: ${date}`]);
+    sheetData.push([`${day.dayName}排课 - ${model.title}`]);
+    if (model.subtitle) sheetData.push([model.subtitle]);
+    if (model.date) sheetData.push([`导出日期: ${model.date}`]);
     sheetData.push([]);
 
-    const headerRow = ['时间', ...classrooms.map((c) => c.name)];
-    sheetData.push(headerRow);
+    sheetData.push(['时间', ...model.classrooms.map((c) => c.name)]);
 
-    timeSlots.forEach((slot) => {
-      const row: string[] = [`${slot.startTime} - ${slot.endTime}`];
-      
-      classrooms.forEach((classroom) => {
-        const course = courses.find(
-          (c) =>
-            c.dayType === day &&
-            c.timeSlotId === slot.id &&
-            c.classroomId === classroom.id
-        );
-
-        if (course) {
-          if (course.entryType === 'course' && course.grade && course.subject) {
-            row.push(`${course.grade}${course.subject}`);
-          } else if (course.entryType === 'custom' && course.customText) {
-            row.push(course.customText);
-          } else {
-            row.push('');
-          }
-        } else {
-          row.push('');
-        }
-      });
-
-      sheetData.push(row);
+    day.rows.forEach((row) => {
+      sheetData.push([row.timeText, ...row.cells.map((cell) => cell.text)]);
     });
 
     const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
-    
-    worksheet['!cols'] = classrooms.map(() => ({ wch: 15 }));
-    worksheet['!cols'] = [{ wch: 20 }, ...classrooms.map(() => ({ wch: 15 }))];
+    worksheet['!cols'] = [{ wch: 20 }, ...model.classrooms.map(() => ({ wch: 15 }))];
 
-    XLSX.utils.book_append_sheet(workbook, worksheet, `${day}排课`);
+    const baseName = `${day.dayName}排课`.slice(0, 28);
+    let sheetName = baseName;
+    let suffix = 2;
+    while (usedSheetNames.has(sheetName)) {
+      sheetName = `${baseName}${suffix}`.slice(0, 31);
+      suffix += 1;
+    }
+    usedSheetNames.add(sheetName);
+    XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
   });
 
-  const fileName = `${title}_${date}.xlsx`;
+  const fileName = `${model.title}_${model.date}.xlsx`;
   XLSX.writeFile(workbook, fileName);
 };
 
 export const exportSettingsToFile = () => {
   const store = useScheduleStore.getState();
   const jsonString = store.exportSettings();
-  
+
   const blob = new Blob([jsonString], { type: 'application/json' });
   const link = document.createElement('a');
   const url = URL.createObjectURL(blob);
-  
+
   link.href = url;
   link.download = `schedule_settings_${new Date().toISOString().split('T')[0]}.json`;
   document.body.appendChild(link);
@@ -133,7 +114,7 @@ export const exportSettingsToFile = () => {
 export const importSettingsFromFile = (file: File) => {
   return new Promise<void>((resolve, reject) => {
     const reader = new FileReader();
-    
+
     reader.onload = (e) => {
       try {
         const jsonString = e.target?.result as string;
@@ -144,11 +125,11 @@ export const importSettingsFromFile = (file: File) => {
         reject(error);
       }
     };
-    
+
     reader.onerror = (e) => {
       reject(e);
     };
-    
+
     reader.readAsText(file);
   });
 };

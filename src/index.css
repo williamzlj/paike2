@@ -32,3 +32,58 @@ input[type="color"]::-webkit-color-swatch {
   border: 1px solid #ccc;
   border-radius: 4px;
 }
+
+/* ---------- A4 横向打印 ---------- */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .app-shell,
+  .app-main,
+  .app-canvas {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .app-canvas {
+    padding: 0 !important;
+  }
+
+  .zoom-paper {
+    zoom: 1 !important;
+  }
+
+  #schedule-export-area {
+    margin: 0 !important;
+    width: max-content !important;
+    zoom: var(--print-zoom, 1);
+  }
+
+  #schedule-export-area .schedule-day-card {
+    break-inside: avoid;
+  }
+
+  #schedule-export-area.print-one-day-per-page .schedule-days {
+    display: block !important;
+  }
+
+  #schedule-export-area.print-one-day-per-page .schedule-day-card {
+    margin-bottom: 8mm;
+    break-after: page;
+  }
+}
